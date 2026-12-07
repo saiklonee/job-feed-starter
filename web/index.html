@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1f3b" />
+  <title>Pehla Kadam · Fresher jobs</title>
+  <meta name="description" content="Jobs for freshers with 0 to 1 year of experience, newest first, filtered by city." />
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    @font-face {
+      font-family: "Bricolage";
+      src: url("fonts/bricolage.woff2") format("woff2");
+      font-weight: 200 800;
+      font-display: swap;
+    }
+    @font-face { font-family: "Plex"; src: url("fonts/plex-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Plex"; src: url("fonts/plex-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+    @font-face { font-family: "Plex"; src: url("fonts/plex-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+    :root {
+      --night: #1b1f3b;      /* header band */
+      --night-2: #262b4f;    /* inputs on the band */
+      --paper: #f1f2f6;      /* page */
+      --surface: #ffffff;    /* job rows */
+      --ink: #16181d;
+      --muted: #5e6472;
+      --line: #dcdfe7;
+      --marigold: #f2a93b;   /* the one accent: active city + Apply */
+      --marigold-ink: #2a1a00;
+      --display: "Bricolage", system-ui, sans-serif;
+      --body: "Plex", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    /* Header: the title scrolls away, the filters stay. */
+    .intro {
+      background: var(--night);
+      color: #fff;
+      padding: calc(28px + env(safe-area-inset-top)) 20px 8px;
+    }
+    .brand {
+      margin: 0 0 20px;
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--marigold);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(2.4rem, 11vw, 3.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+    .lede {
+      margin: 12px 0 0;
+      max-width: 34ch;
+      color: #c4c8dc;
+      font-size: 0.95rem;
+    }
+
+    .filters {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--night);
+      padding: 16px 0 14px;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .bar {
+      display: flex;
+      gap: 8px;
+      margin: 0 20px;
+    }
+    .search {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .search svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .search input, .city select {
+      width: 100%;
+      height: 48px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background-color: var(--night-2);
+      color: #fff;
+      font: inherit;
+      font-size: 1rem; /* 16px stops iPhone zooming in on focus */
+    }
+    .search input { padding: 0 14px 0 42px; }
+    .search input::placeholder { color: #8e93b0; }
+    .city { flex: none; width: 42%; max-width: 190px; }
+    .city select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 0 36px 0 14px;
+      font-weight: 500;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23f2a93b' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      text-overflow: ellipsis;
+    }
+    .city select.active { border-color: var(--marigold); }
+    .city select option { background: #fff; color: var(--ink); }
+    .search input:focus, .city select:focus { outline: none; border-color: var(--marigold); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Results */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    #count {
+      margin: 0 4px 14px;
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    #count span { color: var(--muted); font-weight: 400; }
+
+    ul { list-style: none; margin: 0; padding: 0; }
+    .job {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      margin-bottom: 10px;
+    }
+    .job h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 600;
+      font-size: 1.2rem;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+    .company {
+      margin: 4px 0 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin: 0 0 16px;
+      padding: 0;
+      font-size: 0.875rem;
+    }
+    .facts div { display: flex; align-items: center; gap: 6px; }
+    .facts dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .facts dd { margin: 0; }
+    .facts svg { flex: none; color: var(--muted); }
+    .row-end {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .posted { color: var(--muted); font-size: 0.85rem; }
+    .apply {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px; /* comfortable tap target */
+      padding: 0 22px;
+      border-radius: 999px;
+      background: var(--night);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+    }
+    .apply:hover { background: #2c3263; }
+    .apply:focus-visible { outline: 2px solid var(--marigold); outline-offset: 2px; }
+
+    .message {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .message strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 1.1rem;
+    }
+    .message button {
+      margin-top: 14px;
+      min-height: 44px;
+      padding: 0 20px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    @media (min-width: 720px) {
+      .intro { padding-top: 48px; }
+      .intro, .filters { padding-left: max(20px, calc((100vw - 680px) / 2)); padding-right: max(20px, calc((100vw - 680px) / 2)); }
+      .bar { margin: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="intro">
+    <p class="brand">Pehla Kadam</p>
+    <h1>Your first job starts here</h1>
+    <p class="lede">Openings for freshers with up to 1 year of experience. Newest first.</p>
+  </header>
+
+  <div class="filters">
+    <div class="bar">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8e93b0" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search roles" autocomplete="off" aria-label="Search by role" />
+    </div>
+    <div class="city">
+      <label for="city" class="sr-only">City</label>
+      <select id="city"><option value="">All cities</option></select>
+    </div>
+    </div>
+  </div>
+
+  <main>
+    <p id="count" aria-live="polite">Loading jobs</p>
+    <ul id="list"></ul>
+  </main>
+
+  <script>
+    // feed.json is made by export_feed.py from the Python code:
+    // fresher-only, duplicates removed, city names cleaned, newest first.
+    const qInput = document.getElementById("q");
+    const citySelect = document.getElementById("city");
+    const list = document.getElementById("list");
+    const count = document.getElementById("count");
+    let jobs = [];
+
+    const ICON = {
+      pin: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+      bag: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'
+    };
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text; // textContent, never innerHTML, so job data can't inject HTML
+      return node;
+    }
+
+    function icon(name) {
+      const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      s.setAttribute("width", "15");
+      s.setAttribute("height", "15");
+      s.setAttribute("viewBox", "0 0 24 24");
+      s.setAttribute("fill", "none");
+      s.setAttribute("stroke", "currentColor");
+      s.setAttribute("stroke-width", "2");
+      s.setAttribute("aria-hidden", "true");
+      s.innerHTML = ICON[name]; // fixed icon markup from this file, not from data
+      return s;
+    }
+
+    function fact(name, label, value) {
+      const wrap = el("div");
+      const dd = el("dd", "", value);
+      wrap.append(icon(name), el("dt", "", label), dd);
+      return wrap;
+    }
+
+    function postedLabel(iso) {
+      const d = new Date(iso + "T00:00:00");
+      return isNaN(d) ? "Posted " + iso : "Posted " + d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+    }
+
+    function fillCities(cities) {
+      for (const c of cities) citySelect.append(new Option(c, c));
+    }
+
+    function resetFilters() {
+      qInput.value = "";
+      citySelect.value = "";
+      render();
+    }
+
+    function render() {
+      const q = qInput.value.trim().toLowerCase();
+      const city = citySelect.value;
+      citySelect.classList.toggle("active", city !== "");
+      const shown = jobs.filter(j =>
+        (!city || j.city === city) &&
+        (!q || j.title.toLowerCase().includes(q))
+      );
+
+      count.replaceChildren(
+        document.createTextNode(`${shown.length} ${shown.length === 1 ? "role" : "roles"} `),
+        el("span", "", city ? "in " + city : "across all cities")
+      );
+      list.replaceChildren();
+
+      if (shown.length === 0) {
+        const li = el("li", "message");
+        li.append(el("strong", "", "No roles match"), el("span", "", "Try a shorter word or another city."));
+        const btn = el("button", "", "Clear filters");
+        btn.type = "button";
+        btn.addEventListener("click", resetFilters);
+        li.append(btn);
+        list.append(li);
+        return;
+      }
+
+      for (const j of shown) {
+        const li = el("li", "job");
+        li.append(el("h2", "", j.title), el("p", "company", j.company));
+
+        const facts = el("dl", "facts");
+        facts.append(fact("pin", "City", j.city), fact("bag", "Experience", j.experience));
+        li.append(facts);
+
+        const end = el("div", "row-end");
+        const a = el("a", "apply", "Apply");
+        a.href = j.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.setAttribute("aria-label", `Apply for ${j.title} at ${j.company}`);
+        end.append(el("span", "posted", postedLabel(j.posted_on)), a);
+        li.append(end);
+
+        list.append(li);
+      }
+    }
+
+    fetch("feed.json")
+      .then(r => {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      })
+      .then(data => {
+        jobs = data;
+        fillCities([...new Set(jobs.map(j => j.city))].sort());
+        render();
+      })
+      .catch(() => {
+        count.textContent = "";
+        const li = el("li", "message");
+        li.append(el("strong", "", "Jobs didn't load"), el("span", "", "Check your connection, then refresh the page."));
+        list.replaceChildren(li);
+      });
+
+    qInput.addEventListener("input", render);
+    citySelect.addEventListener("change", render);
+  </script>
+</body>
+</html>
