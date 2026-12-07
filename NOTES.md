@@ -1,4 +1,5 @@
 # Notes
+
 - Broke: city aliases were case-sensitive ("Bangalore" missed the alias). Fixed by lowercasing before lookup.
 - Broke: min_years took the last number ("0-2 yrs" → 2), hiding 64 raw fresher posts. Now takes the smallest.
 - Broke: dedupe was case-sensitive and missed ?utm tracking links. Now uses lowercased company/title, normalized city and clean URL.
